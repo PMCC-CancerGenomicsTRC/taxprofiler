@@ -43,8 +43,8 @@ process BOWTIE2_ALIGN {
     }
 
     def samtools_command = sort_bam ? 'sort' : 'view'
-    def sort_tmp_default = "${task.workDir}/${prefix}.samtools_tmp"
-    def sort_tmp = task.ext.sort_tmp ?: sort_tmp_default
+    def sort_tmp_base = task.ext.sort_tmp ?: task.workDir.toString()
+    def sort_tmp = "${sort_tmp_base}/${prefix}.samtools_tmp"
     def sort_tmp_arg = sort_bam ? "-T ${sort_tmp}" : ""
     def extension_pattern = /(--output-fmt|-O)+\s+(\S+)/
     def extension_matcher =  (args2 =~ extension_pattern)
