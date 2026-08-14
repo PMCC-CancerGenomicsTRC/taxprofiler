@@ -43,6 +43,9 @@ process BOWTIE2_ALIGN {
     }
 
     def samtools_command = sort_bam ? 'sort' : 'view'
+    def sort_tmp_default = "${task.workDir}/${prefix}.samtools_tmp"
+    def sort_tmp = task.ext.sort_tmp ?: sort_tmp_default
+    def sort_tmp_arg = sort_bam ? "-T ${sort_tmp}" : ""
     def extension_pattern = /(--output-fmt|-O)+\s+(\S+)/
     def extension_matcher =  (args2 =~ extension_pattern)
     def extension = extension_matcher.getCount() > 0 ? extension_matcher[0][2].toLowerCase() : "bam"
@@ -61,7 +64,7 @@ process BOWTIE2_ALIGN {
         $unaligned \\
         $args \\
         2>| >(tee ${prefix}.bowtie2.log >&2) \\
-        | samtools $samtools_command $args2 --threads $task.cpus ${reference} -o ${prefix}.${extension} -
+        | samtools $samtools_command $args2 --threads $task.cpus ${sort_tmp_arg} ${reference} -o ${prefix}.${extension} -
 
     if [ -f ${prefix}.unmapped.fastq.1.gz ]; then
         mv ${prefix}.unmapped.fastq.1.gz ${prefix}.unmapped_1.fastq.gz
